@@ -26,9 +26,16 @@ class Product extends Model
     {
         return ProductFactory::new();
     }
-
+    public function offers()
+    {
+        return $this->hasMany(Offerts::class);
+    }
     public function category()
     {
         return $this->belongsTo(Category::class);
+    }
+    public function orders()
+    {
+        return $this->belongsToMany(Order::class, 'order_products')->withTimestamps()->withPivot(['quantity', 'unit_price']);
     }
 }

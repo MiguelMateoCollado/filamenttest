@@ -47,4 +47,7 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function address() {
+        return $this->hasMany(Address::class);
+    }
 }

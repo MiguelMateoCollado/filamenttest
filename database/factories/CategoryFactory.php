@@ -13,10 +13,9 @@ class CategoryFactory extends Factory
 
         return [
             'name' => ucfirst($name),
-            'slug' => Str::slug($name),
+            'slug' => Str::slug($name) . '-' . $this->faker->unique()->numberBetween(1000, 999999),
             'description' => $this->faker->sentence(),
             'is_active' => $this->faker->boolean(true),
-            
         ];
     }
 }

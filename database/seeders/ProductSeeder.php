@@ -12,9 +12,9 @@ class ProductSeeder extends Seeder
     // use WithoutModelEvents;
     public function run(): void
     {
-        $categories = Category::factory(5)->create();
+        $categories = Category::factory(15)->create();
         $categories->each(function ($category) {
-            Product::factory(20)->create([
+            Product::factory(250)->create([
                 'category_id' => $category->id,
             ]);
         });

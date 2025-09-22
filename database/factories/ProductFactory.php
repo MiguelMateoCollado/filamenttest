@@ -13,11 +13,11 @@ class ProductFactory extends Factory
 
     public function definition(): array
     {
-        $name = $this->faker->words(3, true); // Ej: "Wireless Bluetooth Speaker"
+        $name = $this->faker->unique(true)->word();
 
         return [
             'name' => ucfirst($name),
-            'slug' => Str::slug($name) . '-' . $this->faker->unique()->numberBetween(1000, 9999),
+            'slug' => Str::slug($name) . '-' . $this->faker->numberBetween(1, 9999999999),
             'description' => $this->faker->paragraph(),
             'price' => $this->faker->randomFloat(2, 5, 500), // entre $5 y $500
             'stock' => $this->faker->numberBetween(0, 100),
