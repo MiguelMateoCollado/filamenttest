@@ -5,11 +5,11 @@ namespace Database\Factories;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\Product;
-use App\Models\Category;
+use App\Models\Productos;
 
 class ProductFactory extends Factory
 {
-    protected $model = Product::class;
+    protected $model = Productos::class;
 
     public function definition(): array
     {

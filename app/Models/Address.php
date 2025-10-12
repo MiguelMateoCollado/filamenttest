@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Address extends Model
 {
     use SoftDeletes;
+ 
+    protected $table = 'addresses'; // o el nombre real exacto de tu tabla
+
     // use HasFactory;
     protected $fillable = [
         "user_id",

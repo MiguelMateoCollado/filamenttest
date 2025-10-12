@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Http;
 
-class PruebaController extends Controller
+class TestController extends Controller
 {
     public function get()
     {
@@ -13,9 +13,10 @@ class PruebaController extends Controller
         ])->get('https://192.168.200.188:8443/producto/');
 
         if ($response->successful()) {
-            dd($response->json());
+            dd($response);
             return $response->json();
         }
+        
         return response()->json([
             'error' => 'No se pudo conectar a la API',
             'status' => $response->status(),

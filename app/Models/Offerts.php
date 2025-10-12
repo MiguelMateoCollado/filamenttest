@@ -38,7 +38,7 @@ class Offerts extends Model
     // Relación con Product (asume que existe App\Models\Product)
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Productos::class);
     }
     public function isValid(): bool
     {

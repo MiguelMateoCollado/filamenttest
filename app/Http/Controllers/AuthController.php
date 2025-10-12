@@ -7,33 +7,41 @@ use App\Http\Requests\LoginRequest;
 use Illuminate\Http\Request;
 use App\Http\Requests\RegisterRequest;
 use App\Models\User;
+use App\Traits\HttpRequest;
 
 class AuthController extends Controller
 {
+
+    use HttpRequest;
     public function logout(Request $request)
     {
-        $user = $request->user();
-        $user->currentAccessToken()->delete();
-        return [
-            'user' => null,
-            'message' => 'Logout exitoso'
-        ];
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'message' => 'Sesión cerrada correctamente'
+        ]);
     }
     public function login(LoginRequest $request)
     {
-        $data = $request->validated();
-        if (!Auth::attempt($data)) {
-            return response([
-                'errors' => [
-                    'Credenciales no válidas'
+        $credentials = $request->validated();
+
+        if (Auth::attempt($credentials)) {
+            $user = Auth::user();
+            $token = $user->createToken('auth_token')->plainTextToken;
+
+            return response()->json(
+                [
+                    'user' => [
+                        'id' => $user->id,
+                        'name' => $user->name,
+                        'email' => $user->email,
+                        'token' => $token
+                    ],
+                    'message' => "Bienvenido, disfruta tu estadia!"
                 ]
-            ], 422);
+            );
         }
-        $user = Auth::user();
-        return [
-            'token' => $user->createToken('token')->plainTextToken,
-            'user' => $user
-        ];
+        abort(401, 'Credenciales no válidas');
     }
     public function register(RegisterRequest $request)
     {
@@ -54,8 +62,28 @@ class AuthController extends Controller
         }
     }
 
+    public function registerByPhone(Request $request)
+    {
+        try {
+            $phone = $request->phone;
+            $confirmUser = $this->HttpExternalApiGet('https://192.168.200.188:8443/usuario/')->json();
+
+            // Asegúrate de que sea una colección de Laravel
+            $usuarios = collect($confirmUser['usuarios']);
+
+            $usuarioFiltrado = $usuarios->where('telefono', $phone);
+
+            return response()->json([
+                "telefono" => $phone,
+                "usuario" => $usuarioFiltrado
+            ]);
+        } catch (\Throwable $th) {
+            //throw $th;
+        }
+    }
+
     public function user(Request $request)
-    {   
+    {
         return $request->user();
     }
 }

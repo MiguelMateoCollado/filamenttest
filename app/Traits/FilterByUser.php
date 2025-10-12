@@ -4,14 +4,16 @@ namespace App\Traits;
 
 trait FilterByUser
 {
-    protected function filterByUser($id, $model)
+    protected function filterByUser($user, $model)
     {
-        if ($id == null) {
-            return response()->json([
-                "message" => "User id is required"
-            ], 400);
+        // dd($user);
+        if (!$user) {
+            return response()->json(["message" => "User id is required"], 400);
         }
-        $query  = $model::query()->where('user_id', $id);
+  
+        $query = $model::query()->where('user_id', $user)
+            ->orderBy('default', 'desc');
+
         return $query;
     }
 }

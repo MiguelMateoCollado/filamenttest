@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Traits\FilterByUser;
 use App\Models\Address;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdressController extends Controller
 {
@@ -14,8 +15,17 @@ class AdressController extends Controller
      */
     public function index(Request $request)
     {
-        $query = $this->filterByUser($request->user_id, Address::class)->orderBy('default', 'desc');
-        return $query->get();
+        $addresses = Address::all(); // Devuelve una colección Eloquent
+
+        $userId = $request->user()->id; // ejemplo: ?user_id=123
+        // dd($addresses);
+        // dd($userId );
+        $query = $this->filterByUser($userId, Address::class)->orderBy(
+            "default",
+            "desc",
+        );
+
+        return response()->json($addresses);
     }
 
     /**
@@ -23,16 +33,24 @@ class AdressController extends Controller
      */
     public function store(Request $request)
     {
+        //  return response()->json([
+        //     'address' => $request->all(),
+        //     'message' => 'Address created successfully',
+        // ], 201);
+
         $address = Address::create([
-            'user_id' => $request->user_id,
-            'address' => $request->direccion,
-            'name' => $request->nombre,
-            'default' => $request->default ?? false,
+            "user_id" => $request->user()->id,
+            "address" => $request->address,
+            "name" => $request->label,
+            "default" => $request->default ?? false,
         ]);
-        return response()->json([
-            'address' => $address,
-            'message' => 'Address created successfully',
-        ], 201);
+        return response()->json(
+            [
+                "address" => $address,
+                "message" => "Address created successfully",
+            ],
+            201,
+        );
     }
 
     /**
@@ -56,6 +74,15 @@ class AdressController extends Controller
      */
     public function destroy(Address $address)
     {
-        //
+        // Elimina la dirección
+        $address->delete();
+
+        // Retorna respuesta JSON
+        return response()->json(
+            [
+                "message" => "Dirección eliminada correctamente",
+            ],
+            200,
+        );
     }
 }

@@ -2,30 +2,47 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PasswordResetController;
-use Illuminate\Support\Facades\Mail;
-use App\Mail\ForgetPassword;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CategoriasController;
 use App\Http\Controllers\AdressController;
 use App\Http\Controllers\OrderController;
-use App\Http\Controllers\PruebaController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\CarritoController;
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLinkEmail']);
+Route::post("/register", [AuthController::class, "register"]);
+Route::post("/login", [AuthController::class, "login"]);
+Route::post("/forgot-password", [
+    PasswordResetController::class,
+    "sendResetLinkEmail",
+]);
 
-Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/user', [AuthController::class, 'user']);
-    Route::post('/logout', [AuthController::class, 'logout']);
-    Route::apiResource('addresses', AdressController::class);
-    Route::apiResource('orders', OrderController::class);
+Route::middleware("auth:sanctum")->group(function () {
+    Route::get("/user", [AuthController::class, "user"]);
+    Route::post("/logout", [AuthController::class, "logout"]);
+    Route::apiResource("addresses", AdressController::class);
+    Route::apiResource("orders", OrderController::class);
 });
 // Store API Routes
-Route::get('/products', [ProductController::class, 'get'])->name('products.get');
-Route::get('/products/{slug}', [ProductController::class, 'get_by_slug'])->name('products.get_by_slug');
-Route::get('/categories', [CategoryController::class, 'get'])->name('categories.get');
-Route::get("pruebas-products", [PruebaController::class, 'get_pruebas']);
 
+// Carrito (no requiere autenticación, usa session_id)
+Route::prefix("carrito")->group(function () {
+    Route::get("/", [CarritoController::class, "index"]);
+    Route::post("/", [CarritoController::class, "store"]);
+    Route::post("/combinar", [CarritoController::class, "combinar"]);
+    Route::delete("/delete", [CarritoController::class, "eliminar"]);
+    Route::post("/update", [CarritoController::class, "disminuir"]);
+});
+
+Route::get("/categorias", [CategoriasController::class, "get"])->name(
+    "categories.get",
+);
+Route::get("/productos", [
+    ProductController::class,
+    "get_products_api_coop",
+])->name("productos.get");
+
+Route::post("register_by_phone", [
+    AuthController::class,
+    "registerByPhone",
+])->name("register_by_phone.get");
